@@ -30,6 +30,9 @@
 //!   of truth for CBOR.
 //! - [`flat`] — Rust port of the Haskell [flat] reference implementation,
 //!   used for Plutus Core scripts.
+//! - [`flat_enum`] — [`flat_enum::FlatEnumDecoder`] and the
+//!   [`impl_flat_enum_decode!`] macro decode an enum encoded as one array of
+//!   a variant index and its fields, in definite or indefinite length form.
 //! - [`tree`] — stack-safe decoding and traversal of recursive types via
 //!   [`tree::TreeDecode`], [`tree::decode_tree`] and [`tree::TreeNode`];
 //!   [`tree::decode_tree_with_max_depth`] bounds the nesting depth.
@@ -56,6 +59,9 @@
 
 /// Flat encoding/decoding for Plutus Core.
 pub mod flat;
+
+/// Decoding of enums encoded as one array of a variant index and its fields.
+pub mod flat_enum;
 
 /// Shared re-export of `minicbor` across all Pallas crates.
 pub use minicbor;
