@@ -889,7 +889,7 @@ pub struct ProposalProcedure {
 }
 
 /// `gov_action` (`defs.cddl`). Its `parameter_change_action` arm reaches this era's `protocol_param_update`.
-#[derive(Serialize, Deserialize, Encode, Decode, Debug, PartialEq, Eq, Clone)]
+#[derive(Serialize, Deserialize, Encode, Debug, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum GovAction {
     #[n(0)]
@@ -924,6 +924,19 @@ pub enum GovAction {
 
     #[n(6)]
     Information,
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    GovAction {
+        0 => ParameterChange(field0, field1, field2),
+        1 => HardForkInitiation(field0, field1),
+        2 => TreasuryWithdrawals(field0, field1),
+        3 => NoConfidence(field0),
+        4 => UpdateCommittee(field0, field1, field2, field3),
+        5 => NewConstitution(field0, field1),
+        6 => Information,
+    }
 }
 
 /// `guards = nonempty_set<addr_keyhash>/ nonempty_oset<credential>`
@@ -1433,7 +1446,7 @@ codec_by_datatype! {
 
 /// `script` gains `// 4, plutus_v4_script` (`defs.cddl`), reached through
 /// `script_ref = #6.24(bytes .cbor script)`.
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum ScriptRef<'b> {
     #[n(0)]
@@ -1448,6 +1461,17 @@ pub enum ScriptRef<'b> {
     // -- NEW IN DIJKSTRA
     #[n(4)]
     PlutusV4Script(#[n(0)] PlutusScript<4>),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    ScriptRef<'b> {
+        0 => NativeScript(field0),
+        1 => PlutusV1Script(field0),
+        2 => PlutusV2Script(field0),
+        3 => PlutusV3Script(field0),
+        4 => PlutusV4Script(field0),
+    }
 }
 
 /// `block_body` (`defs.cddl`). Dijkstra replaces Conway's segregated witness
