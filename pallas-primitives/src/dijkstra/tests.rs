@@ -1,8 +1,8 @@
 use super::{
     AccountBalanceInterval, AccountBalanceIntervals, AuxiliaryData, Block, BlockTransaction,
-    Certificate, CostModels, DRep, EndorserBlock, GovAction, Guards, Header, MempoolTransaction,
-    NativeScript, NonEmptySet, ProposalProcedure, Set, SetArm, StakeCredential, TransactionBody,
-    TransactionOutput, Value, WitnessSet,
+    Certificate, CostModels, DRep, DatumOption, EndorserBlock, GovAction, Guards, Header,
+    MempoolTransaction, NativeScript, NonEmptySet, ProposalProcedure, Set, SetArm, StakeCredential,
+    TransactionBody, TransactionOutput, Value, WitnessSet,
 };
 use pallas_codec::minicbor;
 use pallas_codec::utils::{KeepRaw, Nullable};
@@ -909,6 +909,38 @@ fn conway_header_is_refused_as_dijkstra() {
         decoded.is_err(),
         "a ten field Conway header must not decode as a Dijkstra header"
     );
+}
+
+/// The ledger reads the array of an enum variant in definite or indefinite
+/// length form, and Musashi transactions carry the indefinite one.
+#[test]
+fn a_block_with_an_indefinite_length_datum_option_decodes() {
+    let bytes = hex::decode(include_str!("../../../test_data/dijkstra17.block")).unwrap();
+    let (_, block): BlockWrapper = minicbor::decode(&bytes)
+        .unwrap_or_else(|e| panic!("dijkstra17 should decode as a Dijkstra block: {e:?}"));
+
+    let transaction = &block.block_body.transactions[0];
+    let TransactionOutput::PostAlonzo(output) = &transaction.transaction_body.outputs[0] else {
+        panic!("dijkstra17 should carry a post Alonzo output");
+    };
+    assert!(matches!(
+        output.datum_option.as_deref(),
+        Some(DatumOption::Data(_))
+    ));
+}
+
+#[test]
+fn a_block_with_indefinite_length_enum_variants_decodes() {
+    let bytes = hex::decode(include_str!("../../../test_data/dijkstra18.block")).unwrap();
+    let (_, block): BlockWrapper = minicbor::decode(&bytes)
+        .unwrap_or_else(|e| panic!("dijkstra18 should decode as a Dijkstra block: {e:?}"));
+
+    let transaction = &block.block_body.transactions[0];
+    let certificates = transaction.transaction_body.certificates.as_ref().unwrap();
+    assert!(matches!(
+        certificates.iter().next(),
+        Some(Certificate::Reg(StakeCredential::AddrKeyhash(_), 2_000_000))
+    ));
 }
 
 /// A `proposal_procedure` whose `gov_action` is a `parameter_change_action`

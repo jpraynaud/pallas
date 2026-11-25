@@ -158,3 +158,19 @@ the builder cannot drift apart.
 The two proposal files are read by `pallas-primitives` and by
 `pallas-traverse`, and the two transaction files by `pallas-utxorpc`, so one
 set of bytes serves every crate that needs the shape.
+
+## Indefinite length enum variant fixtures
+
+Two blocks from the Musashi testnet, as lowercase hex of the block exactly as
+the node served it over block-fetch (`leios-node.play.dev.cardano.org:3001`),
+wrapper and all, no trailing newline.
+
+| | |
+| --- | --- |
+| network | Musashi, network magic 164 |
+| node release | ouroboros-leios `rc-2026w46` |
+
+| file | chunk/index | slot | block | hash | bytes | tag | txs | why |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dijkstra17.block | n/a | 3182397 | 141261 | `392e818d16fcc31c829a0b2490592a5b967b69fb07cbcbd197b60ee9bde48028` | 1110 | 8 | 1 | an output whose `datum_option` is an indefinite length array |
+| dijkstra18.block | n/a | 3182423 | 141263 | `c27e1a3d35b69aed0c2e62942572c7c95e5ae0c3ec2c0f9535fbb6c1065734a5` | 89717 | 8 | n/a | a registration certificate whose stake credential is an indefinite length array, among other enum variants in that form |
