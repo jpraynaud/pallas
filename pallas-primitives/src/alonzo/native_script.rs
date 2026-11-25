@@ -168,6 +168,12 @@ mod tests {
                 "820182820400820501",
             ),
             ("830400f6", InvalidBefore(0), "820400"),
+            ("9f0400ff", InvalidBefore(0), "820400"),
+            (
+                "9f019f9f0400ffffff",
+                ScriptAll(vec![InvalidBefore(0)]),
+                "820181820400",
+            ),
             (
                 "830181830501f68100",
                 ScriptAll(vec![InvalidHereafter(1)]),
@@ -211,7 +217,8 @@ mod tests {
             "80",
             "8100",
             "820301",
-            "9f0400ff", // missing fields / indefinite variant
+            "9f04ff", // missing field in an indefinite variant
+            "9f0400", // missing indefinite variant break
             "820680",
             "822080",                 // unknown positive / negative variant
             "82019bffffffffffffffff", // enormous truncated child list

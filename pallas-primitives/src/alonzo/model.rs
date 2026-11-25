@@ -150,7 +150,7 @@ pub type Withdrawals = BTreeMap<RewardAccount, Coin>;
 
 pub type RequiredSigners = Vec<AddrKeyhash>;
 
-#[derive(Serialize, Deserialize, Debug, PartialEq, Eq, Clone, Encode, Decode)]
+#[derive(Serialize, Deserialize, Debug, PartialEq, Eq, Clone, Encode)]
 #[cbor(flat)]
 pub enum Certificate {
     #[n(0)]
@@ -190,6 +190,19 @@ pub enum Certificate {
     ),
     #[n(6)]
     MoveInstantaneousRewardsCert(#[n(0)] MoveInstantaneousReward),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    Certificate {
+        0 => StakeRegistration(field0),
+        1 => StakeDeregistration(field0),
+        2 => StakeDelegation(field0, field1),
+        3 => PoolRegistration { operator, vrf_keyhash, pledge, cost, margin, reward_account, pool_owners, relays, pool_metadata },
+        4 => PoolRetirement(field0, field1),
+        5 => GenesisKeyDelegation(field0, field1, field2),
+        6 => MoveInstantaneousRewardsCert(field0),
+    }
 }
 
 #[derive(Serialize, Deserialize, Encode, Decode, Debug, PartialEq, Eq, PartialOrd, Ord, Clone)]

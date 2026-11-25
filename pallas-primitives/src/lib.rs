@@ -390,9 +390,7 @@ pub type RewardAccount = Bytes;
 /// Hash of a script (Blake2b-224).
 pub type ScriptHash = Hash<28>;
 
-#[derive(
-    Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone, Hash, Encode, Decode,
-)]
+#[derive(Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone, Hash, Encode)]
 // !! NOTE / IMPORTANT !!
 // It is tempting to swap the order of the two constructors so that AddrKeyHash
 // comes first. This indeed nicely maps the binary representation which
@@ -412,6 +410,14 @@ pub enum StakeCredential {
     /// Stake credential backed by a verification-key hash.
     #[n(0)]
     AddrKeyhash(#[n(0)] AddrKeyhash),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    StakeCredential {
+        1 => ScriptHash(field0),
+        0 => AddrKeyhash(field0),
+    }
 }
 
 /// Index of a transaction within its containing block.

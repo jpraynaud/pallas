@@ -374,13 +374,21 @@ pub struct PostAlonzoAuxiliaryData {
 }
 
 // datum_option = [ 0, $hash32 // 1, data ]
-#[derive(Encode, Decode, Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
+#[derive(Encode, Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum DatumOption<'b> {
     #[n(0)]
     Hash(#[n(0)] DatumHash),
     #[n(1)]
     Data(#[b(0)] CborWrap<KeepRaw<'b, PlutusData>>),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    DatumOption<'b> {
+        0 => Hash(field0),
+        1 => Data(field0),
+    }
 }
 
 #[deprecated(since = "1.0.0-alpha", note = "use `DatumOption` instead")]
@@ -393,7 +401,7 @@ pub type PlutusV1Script = PlutusScript<1>;
 pub type PlutusV2Script = PlutusScript<2>;
 
 // script = [ 0, native_script // 1, plutus_v1_script // 2, plutus_v2_script ]
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum ScriptRef<'b> {
     #[n(0)]
@@ -402,6 +410,15 @@ pub enum ScriptRef<'b> {
     PlutusV1Script(#[n(0)] PlutusScript<1>),
     #[n(2)]
     PlutusV2Script(#[n(0)] PlutusScript<2>),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    ScriptRef<'b> {
+        0 => NativeScript(field0),
+        1 => PlutusV1Script(field0),
+        2 => PlutusV2Script(field0),
+    }
 }
 
 #[deprecated(since = "1.0.0-alpha", note = "use `ScriptRef` instead")]

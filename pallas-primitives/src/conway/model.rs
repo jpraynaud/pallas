@@ -49,7 +49,7 @@ pub type Withdrawals = BTreeMap<RewardAccount, Coin>;
 
 pub type RequiredSigners = NonEmptySet<AddrKeyhash>;
 
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum Certificate {
     #[n(0)]
@@ -117,7 +117,30 @@ pub enum Certificate {
     UpdateDRepCert(#[n(0)] DRepCredential, #[n(1)] Option<Anchor>),
 }
 
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone)]
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    Certificate {
+        0 => StakeRegistration(field0),
+        1 => StakeDeregistration(field0),
+        2 => StakeDelegation(field0, field1),
+        3 => PoolRegistration { operator, vrf_keyhash, pledge, cost, margin, reward_account, pool_owners, relays, pool_metadata },
+        4 => PoolRetirement(field0, field1),
+        7 => Reg(field0, field1),
+        8 => UnReg(field0, field1),
+        9 => VoteDeleg(field0, field1),
+        10 => StakeVoteDeleg(field0, field1, field2),
+        11 => StakeRegDeleg(field0, field1, field2),
+        12 => VoteRegDeleg(field0, field1, field2),
+        13 => StakeVoteRegDeleg(field0, field1, field2, field3),
+        14 => AuthCommitteeHot(field0, field1),
+        15 => ResignCommitteeCold(field0, field1),
+        16 => RegDRepCert(field0, field1, field2),
+        17 => UnRegDRepCert(field0, field1),
+        18 => UpdateDRepCert(field0, field1),
+    }
+}
+
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone)]
 #[cbor(flat)]
 pub enum DRep {
     #[n(0)]
@@ -128,6 +151,16 @@ pub enum DRep {
     Abstain,
     #[n(3)]
     NoConfidence,
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    DRep {
+        0 => Key(field0),
+        1 => Script(field0),
+        2 => Abstain,
+        3 => NoConfidence,
+    }
 }
 
 pub type DRepCredential = StakeCredential;
@@ -412,7 +445,7 @@ pub struct ProposalProcedure {
     pub anchor: Anchor,
 }
 
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum GovAction {
     #[n(0)]
@@ -443,6 +476,19 @@ pub enum GovAction {
     Information,
 }
 
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    GovAction {
+        0 => ParameterChange(field0, field1, field2),
+        1 => HardForkInitiation(field0, field1),
+        2 => TreasuryWithdrawals(field0, field1),
+        3 => NoConfidence(field0),
+        4 => UpdateCommittee(field0, field1, field2, field3),
+        5 => NewConstitution(field0, field1),
+        6 => Information,
+    }
+}
+
 #[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 pub struct Constitution {
     #[n(0)]
@@ -451,7 +497,7 @@ pub struct Constitution {
     pub guardrail_script: Option<ScriptHash>,
 }
 
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone)]
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone)]
 #[cbor(flat)]
 pub enum Voter {
     #[n(1)]
@@ -464,6 +510,17 @@ pub enum Voter {
     DRepKey(#[n(0)] AddrKeyhash),
     #[n(4)]
     StakePoolKey(#[n(0)] AddrKeyhash),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    Voter {
+        1 => ConstitutionalCommitteeScript(field0),
+        0 => ConstitutionalCommitteeKey(field0),
+        3 => DRepScript(field0),
+        2 => DRepKey(field0),
+        4 => StakePoolKey(field0),
+    }
 }
 
 #[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, PartialOrd, Eq, Ord, Clone)]
@@ -654,7 +711,7 @@ pub type PlutusV3Script = PlutusScript<3>;
 
 // script = [0, native_script // 1, plutus_v1_script // 2, plutus_v2_script //
 // 3, plutus_v3_script]
-#[derive(Encode, Decode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
+#[derive(Encode, Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 #[cbor(flat)]
 pub enum ScriptRef<'b> {
     #[n(0)]
@@ -665,6 +722,16 @@ pub enum ScriptRef<'b> {
     PlutusV2Script(#[n(0)] PlutusScript<2>),
     #[n(3)]
     PlutusV3Script(#[n(0)] PlutusScript<3>),
+}
+
+// The ledger reads the array of a variant in definite or indefinite length form.
+pallas_codec::impl_flat_enum_decode! {
+    ScriptRef<'b> {
+        0 => NativeScript(field0),
+        1 => PlutusV1Script(field0),
+        2 => PlutusV2Script(field0),
+        3 => PlutusV3Script(field0),
+    }
 }
 
 // TODO: Remove in favour of multierascriptref
