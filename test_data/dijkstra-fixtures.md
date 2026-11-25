@@ -175,3 +175,19 @@ no trailing newline.
 | file | chunk/index | slot | block | hash | bytes | tag | txs | why |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | dijkstra16.block | 00001/n/a | 180 | 154 | `27a8e2d79a1ea9bfb7906f1d049b6c81b7a77c08504ab45c8c49d50a5f109d64` | 1292 | 8 | 1 | a cardano-node 11.2.0 block with the Praos header and one transaction embedding one sub-transaction |
+
+## Indefinite length enum variant fixtures
+
+Two blocks from the Musashi testnet, as lowercase hex of the block exactly as
+the node served it over block-fetch (`leios-node.play.dev.cardano.org:3001`),
+wrapper and all, no trailing newline.
+
+| | |
+| --- | --- |
+| network | Musashi, network magic 164 |
+| node release | ouroboros-leios `rc-2026w46` |
+
+| file | chunk/index | slot | block | hash | bytes | tag | txs | why |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dijkstra17.block | n/a | 3182397 | 141261 | `392e818d16fcc31c829a0b2490592a5b967b69fb07cbcbd197b60ee9bde48028` | 1110 | 8 | 1 | an output whose `datum_option` is an indefinite length array |
+| dijkstra18.block | n/a | 3182423 | 141263 | `c27e1a3d35b69aed0c2e62942572c7c95e5ae0c3ec2c0f9535fbb6c1065734a5` | 89717 | 8 | n/a | a registration certificate whose stake credential is an indefinite length array, among other enum variants in that form |
