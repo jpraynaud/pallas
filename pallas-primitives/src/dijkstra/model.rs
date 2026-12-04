@@ -275,6 +275,14 @@ mod trailing_nullable {
 }
 
 impl HeaderBody {
+    /// Whether the header body carries the Leios fields (`block_body_contains_leios_cert` and `eb_announcement`).
+    ///
+    /// A header without them is the Praos header that cardano-node 11.2 forges in Dijkstra, whose hash is the
+    /// hash of the whole header, when a header with them is hashed from its body bytes and its raw KES signature.
+    pub fn has_leios_fields(&self) -> bool {
+        self.block_body_contains_leios_cert.is_some()
+    }
+
     pub fn leader_vrf_output(&self) -> Vec<u8> {
         babbage::derive_tagged_vrf_output(&self.vrf_result.0, babbage::VrfDerivation::Leader)
     }

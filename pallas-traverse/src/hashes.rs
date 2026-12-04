@@ -124,6 +124,10 @@ impl OriginalHash<32> for KeepRaw<'_, babbage::Header> {
 #[cfg(feature = "unstable")]
 impl ComputeHash<32> for dijkstra::Header<'_> {
     fn compute_hash(&self) -> Hash<32> {
+        if !self.header_body.has_leios_fields() {
+            return Hasher::<256>::hash_cbor(self);
+        }
+
         let mut hasher = Hasher::<256>::new();
         let () =
             pallas_codec::minicbor::encode(&*self.header_body, &mut hasher).expect("Infallible");
@@ -135,6 +139,10 @@ impl ComputeHash<32> for dijkstra::Header<'_> {
 #[cfg(feature = "unstable")]
 impl OriginalHash<32> for dijkstra::Header<'_> {
     fn original_hash(&self) -> Hash<32> {
+        if !self.header_body.has_leios_fields() {
+            return Hasher::<256>::hash_cbor(self);
+        }
+
         let mut hasher = Hasher::<256>::new();
         hasher.input(self.header_body.raw_cbor());
         hasher.input(&self.body_signature);
@@ -145,6 +153,10 @@ impl OriginalHash<32> for dijkstra::Header<'_> {
 #[cfg(feature = "unstable")]
 impl OriginalHash<32> for KeepRaw<'_, dijkstra::Header<'_>> {
     fn original_hash(&self) -> Hash<32> {
+        if !self.header_body.has_leios_fields() {
+            return Hasher::<256>::hash(self.raw_cbor());
+        }
+
         (**self).original_hash()
     }
 }
@@ -780,6 +792,27 @@ mod tests {
             "29694e6d204e586f170a1f4f75da3703cb86289d08e7eaea2def826a6dcd7e90",
             "the eb_hash block 17402 announces"
         );
+    }
+
+    #[cfg(feature = "unstable")]
+    #[test]
+    fn dijkstra_praos_header_of_cardano_node_11_2_hashes_the_whole_header() {
+        let cbor = hex::decode(include_str!("../../test_data/dijkstra16.block")).unwrap();
+        let block = crate::MultiEraBlock::decode(&cbor).unwrap();
+        let header = block.header();
+        let raw_header = header.cbor();
+        let keep_raw: pallas_codec::utils::KeepRaw<'_, pallas_primitives::dijkstra::Header<'_>> =
+            minicbor::decode(raw_header).unwrap();
+        let whole_header_hash = pallas_crypto::hash::Hasher::<256>::hash(raw_header);
+
+        assert!(!keep_raw.header_body.has_leios_fields());
+        assert_eq!(
+            whole_header_hash.to_string(),
+            "27a8e2d79a1ea9bfb7906f1d049b6c81b7a77c08504ab45c8c49d50a5f109d64"
+        );
+        assert_eq!(keep_raw.original_hash(), whole_header_hash);
+        assert_eq!((*keep_raw).original_hash(), whole_header_hash);
+        assert_eq!(keep_raw.compute_hash(), whole_header_hash);
     }
 
     #[cfg(feature = "unstable")]
